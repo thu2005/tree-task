@@ -1,49 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
 import { Checkbox } from '../../../components/ui/Checkbox';
+import { useTasksContext } from '../../../contexts/TasksContext';
 
 const TodayTasks = () => {
   const navigate = useNavigate();
+  const { tasks, updateTask } = useTasksContext();
   
-  const [todayTasks, setTodayTasks] = useState([
-    {
-      id: 1,
-      title: "Complete React Assignment",
-      priority: "High",
-      completed: false,
-      dueTime: "23:59"
-    },
-    {
-      id: 2,
-      title: "Group Project Meeting",
-      priority: "Medium",
-      completed: false,
-      dueTime: "14:00"
-    },
-    {
-      id: 3,
-      title: "Morning Workout",
-      priority: "Low",
-      completed: true,
-      dueTime: "07:00"
-    },
-    {
-      id: 5,
-      title: "Attend Physics Lecture",
-      priority: "Medium",
-      completed: false,
-      dueTime: "10:00"
-    },
-    {
-      id: 8,
-      title: "Grocery Shopping",
-      priority: "Medium",
-      completed: true,
-      dueTime: "16:00"
-    }
-  ]);
+  // Get today's date in YYYY-MM-DD format
+  const today = useMemo(() => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }, []);
+  
+  // Filter tasks for today
+  const todayTasks = useMemo(() => {
+    return tasks.filter(task => task.dueDate === today);
+  }, [tasks, today]);
+
+  const handleTaskToggle = (taskId, completed) => {
+    updateTask(taskId, { completed });
+  };
 
   const getPriorityIcon = (priority) => {
     switch (priority?.toLowerCase()) {
@@ -59,9 +41,7 @@ const TodayTasks = () => {
   };
 
   const handleTaskComplete = (taskId, completed) => {
-    setTodayTasks(prev => prev?.map(task =>
-      task?.id === taskId ? { ...task, completed } : task
-    ));
+    handleTaskToggle(taskId, completed);
     
     // Trigger tree growth animation if task completed
     if (completed) {

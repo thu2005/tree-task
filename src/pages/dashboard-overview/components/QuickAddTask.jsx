@@ -2,20 +2,43 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
+import { useTasksContext } from '../../../contexts/TasksContext';
 
 const QuickAddTask = () => {
   const navigate = useNavigate();
+  const { addTask } = useTasksContext();
   const [isExpanded, setIsExpanded] = useState(false);
   const [taskTitle, setTaskTitle] = useState('');
 
   const handleQuickAdd = () => {
     if (taskTitle?.trim()) {
-      // Here you would normally save the task
-      setTaskTitle('');
-      setIsExpanded(false);
-      
-      // Navigate to task details for full creation
-      navigate(`/task-details?title=${encodeURIComponent(taskTitle?.trim())}&mode=create`);
+      try {
+        // Get today's date in local timezone (YYYY-MM-DD format)
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        const todayString = `${year}-${month}-${day}`;
+        
+        // Create quick task with default values
+        const newTask = {
+          title: taskTitle.trim(),
+          priority: 'High',
+          category: 'Study',
+          dueDate: todayString,
+          dueTime: '23:59',
+          description: '',
+          subtasks: []
+        };
+        
+        addTask(newTask);
+        
+        // Reset form
+        setTaskTitle('');
+        setIsExpanded(false);
+      } catch (error) {
+        console.error('Error adding quick task:', error);
+      }
     }
   };
 
@@ -80,64 +103,6 @@ const QuickAddTask = () => {
               </p>
             </div>
           )}
-        </div>
-
-        {/* Full Add Task */}
-        <Button
-          variant="outline"
-          fullWidth
-          onClick={handleFullAdd}
-          iconName="FileText"
-          className="justify-start"
-        >
-          Create Detailed Task
-        </Button>
-
-        {/* Quick Actions Grid */}
-        <div className="grid grid-cols-2 gap-3 mt-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/all-tasks?filter=today')}
-            iconName="Clock"
-            className="flex-col h-16 space-y-1"
-          >
-            <span className="text-xs">View</span>
-            <span className="text-xs">Today</span>
-          </Button>
-          
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/all-tasks?filter=overdue')}
-            iconName="AlertTriangle"
-            className="flex-col h-16 space-y-1 text-destructive hover:text-destructive/80"
-          >
-            <span className="text-xs">Check</span>
-            <span className="text-xs">Overdue</span>
-          </Button>
-          
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/tree-progress')}
-            iconName="TreePine"
-            className="flex-col h-16 space-y-1 text-success hover:text-success/80"
-          >
-            <span className="text-xs">Tree</span>
-            <span className="text-xs">Progress</span>
-          </Button>
-          
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/all-tasks?sortBy=priority')}
-            iconName="Star"
-            className="flex-col h-16 space-y-1 text-warning hover:text-warning/80"
-          >
-            <span className="text-xs">High</span>
-            <span className="text-xs">Priority</span>
-          </Button>
         </div>
       </div>
     </div>

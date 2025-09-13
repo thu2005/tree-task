@@ -9,6 +9,7 @@ import AddTaskModal from '../../components/AddTaskModal';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/AppIcon';
 import { useTasks } from '../../hooks/useTasks';
+import { useTasksContext } from '../../contexts/TasksContext';
 import useTreeProgress from '../../hooks/useTreeProgress';
 
 const AllTasks = () => {
@@ -33,7 +34,7 @@ const AllTasks = () => {
     toggleTaskCompletion,
     toggleSubtaskCompletion,
     getTasksStats
-  } = useTasks();
+  } = useTasksContext();
 
   // Use the useTreeProgress hook for gamification
   const {

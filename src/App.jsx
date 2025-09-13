@@ -1,9 +1,12 @@
 import React from "react";
 import Routes from "./Routes";
+import { TasksProvider } from "./contexts/TasksContext";
 
 function App() {
   return (
-    <Routes />
+    <TasksProvider>
+      <Routes />
+    </TasksProvider>
   );
 }
 

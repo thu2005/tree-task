@@ -33,35 +33,12 @@ const DashboardOverview = () => {
             {/* Middle Column - Today's Tasks */}
             <div className="lg:col-span-1 space-y-6">
               <TodayTasks />
-              <MotivationalBlock />
             </div>
 
             {/* Right Column - Mini Widgets */}
             <div className="lg:col-span-1 space-y-6">
               <MiniWidgets />
-              
-              {/* Additional quick stats */}
-              <div className="bg-card rounded-lg p-4 border border-border">
-                <h3 className="text-sm font-medium text-foreground mb-4">Quick Stats</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="text-center p-3 bg-muted/30 rounded-lg">
-                    <div className="text-lg font-bold text-primary">12</div>
-                    <div className="text-xs text-muted-foreground">Week Streak</div>
-                  </div>
-                  <div className="text-center p-3 bg-muted/30 rounded-lg">
-                    <div className="text-lg font-bold text-success">89%</div>
-                    <div className="text-xs text-muted-foreground">Success Rate</div>
-                  </div>
-                  <div className="text-center p-3 bg-muted/30 rounded-lg">
-                    <div className="text-lg font-bold text-warning">5</div>
-                    <div className="text-xs text-muted-foreground">Active Projects</div>
-                  </div>
-                  <div className="text-center p-3 bg-muted/30 rounded-lg">
-                    <div className="text-lg font-bold text-destructive">2</div>
-                    <div className="text-xs text-muted-foreground">Overdue</div>
-                  </div>
-                </div>
-              </div>
+              <MotivationalBlock />
             </div>
           </div>
 

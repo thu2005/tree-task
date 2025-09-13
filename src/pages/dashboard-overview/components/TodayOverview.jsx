@@ -1,20 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Icon from '../../../components/AppIcon';
+import { useTasksContext } from '../../../contexts/TasksContext';
 
 const TodayOverview = () => {
-  const [todayStats, setTodayStats] = useState({
-    totalTasks: 7,
-    completedTasks: 3,
-    percentage: 43
-  });
-
-  // Calculate progress percentage
-  useEffect(() => {
-    const percentage = todayStats?.totalTasks > 0 
-      ? Math.round((todayStats?.completedTasks / todayStats?.totalTasks) * 100)
-      : 0;
-    setTodayStats(prev => ({ ...prev, percentage }));
-  }, [todayStats?.completedTasks, todayStats?.totalTasks]);
+  const { tasks } = useTasksContext();
+  
+  // Get today's date in YYYY-MM-DD format
+  const today = useMemo(() => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }, []);
+  
+  // Calculate today's tasks stats
+  const todayStats = useMemo(() => {
+    const todayTasks = tasks.filter(task => task.dueDate === today);
+    const completedTasks = todayTasks.filter(task => task.completed);
+    const totalTasks = todayTasks.length;
+    const percentage = totalTasks > 0 ? Math.round((completedTasks.length / totalTasks) * 100) : 0;
+    
+    return {
+      totalTasks,
+      completedTasks: completedTasks.length,
+      percentage
+    };
+  }, [tasks, today]);
 
   const getProgressColor = (percentage) => {
     if (percentage >= 80) return 'text-success';

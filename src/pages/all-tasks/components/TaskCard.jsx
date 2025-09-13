@@ -52,8 +52,15 @@ const TaskCard = ({ task, onStatusChange, onDelete, onEdit, onSubtaskToggle }) =
     // Check if date is invalid
     if (isNaN(date.getTime())) return 'Invalid date';
     
+    // Get today's date in local timezone (without time)
     const now = new Date();
-    const diffDays = Math.ceil((date - now) / (1000 * 60 * 60 * 24));
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    
+    // Get task date in local timezone (without time)
+    const taskDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    
+    // Calculate difference in days
+    const diffDays = Math.ceil((taskDate - today) / (1000 * 60 * 60 * 24));
     
     if (diffDays < 0) return `${Math.abs(diffDays)} days overdue`;
     if (diffDays === 0) return 'Due today';
@@ -89,10 +96,10 @@ const TaskCard = ({ task, onStatusChange, onDelete, onEdit, onSubtaskToggle }) =
           )}
         </div>
         
-        <div className="flex items-center space-x-2 ml-4">
+        <div className="flex items-center space-x-3 ml-2">
           {deadlineInfo?.status === 'urgent' && (
-            <div className="animate-pulse">
-              <Icon name="Flame" size={16} color="var(--color-warning)" />
+            <div className="animate-pulse mr-2">
+              <Icon name="Flame" size={20} color="var(--color-error)" />
             </div>
           )}
           <Button
@@ -131,12 +138,23 @@ const TaskCard = ({ task, onStatusChange, onDelete, onEdit, onSubtaskToggle }) =
           </span>
         </div>
         <div className="text-xs text-muted-foreground">
-          {new Date(task.dueDate)?.toLocaleDateString('en-US', { 
-            month: 'short', 
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-          })}
+          {(() => {
+            // Combine dueDate and dueTime for accurate display
+            if (!task.dueDate) return 'No date set';
+            
+            const dateTimeString = task.dueTime 
+              ? `${task.dueDate}T${task.dueTime}:00`
+              : `${task.dueDate}T23:59:00`;
+            
+            const fullDateTime = new Date(dateTimeString);
+            
+            return fullDateTime?.toLocaleDateString('en-US', { 
+              month: 'short', 
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+          })()}
         </div>
       </div>
       {/* Expanded Content */}
