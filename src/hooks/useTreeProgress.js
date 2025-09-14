@@ -66,6 +66,11 @@ const useTreeProgress = () => {
     return saved ? JSON.parse(saved) : [];
   });
 
+  const [wateringHistory, setWateringHistory] = useState(() => {
+    const saved = localStorage.getItem('treeProgress_wateringHistory');
+    return saved ? JSON.parse(saved) : [];
+  });
+
   const [isDead, setIsDead] = useState(() => {
     const saved = localStorage.getItem('treeProgress_isDead');
     return saved ? JSON.parse(saved) : false;
@@ -100,6 +105,10 @@ const useTreeProgress = () => {
   useEffect(() => {
     localStorage.setItem('treeProgress_daysActive', daysActive.toString());
   }, [daysActive]);
+
+  useEffect(() => {
+    localStorage.setItem('treeProgress_wateringHistory', JSON.stringify(wateringHistory));
+  }, [wateringHistory]);
 
   useEffect(() => {
     localStorage.setItem('treeProgress_lastActiveDate', lastActiveDate.toISOString());
@@ -389,6 +398,18 @@ const useTreeProgress = () => {
     setWaterDrops(prev => prev - DROPS_PER_WATERING);
     setAbsoluteHealth(prev => prev + totalHealth);
 
+    // Add to watering history
+    const wateringEvent = {
+      id: Date.now() + Math.floor(Math.random() * 1000), // Unique integer ID for consistent messages
+      date: new Date().toISOString(),
+      healthGained: totalHealth,
+      baseHealth: baseHealth,
+      streakBonus,
+      currentStreak: streak,
+      dropsUsed: DROPS_PER_WATERING
+    };
+    setWateringHistory(prev => [wateringEvent, ...prev.slice(0, 14)]); // Keep last 15 events
+
     return true;
   }, [waterDrops, isDead, streak]);
 
@@ -458,6 +479,7 @@ const useTreeProgress = () => {
     bestStreak,
     daysActive,
     missedDeadlines: missedDeadlines.length,
+    wateringHistory,
     isDead,
     revivalTasksCount,
     

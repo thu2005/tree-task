@@ -32,12 +32,13 @@ const WateringHistory = ({ history }) => {
       "Bonus health from your amazing streak! 🚀"
     ];
 
-    // Use event ID to generate consistent random index (no more changing messages!)
-    const baseIndex = event.id % baseMessages.length;
+    // Use event ID to generate consistent random index, with fallback for missing IDs
+    const eventId = event.id || event.date || Math.abs(event.healthGained * 1000);
+    const baseIndex = Math.floor(eventId) % baseMessages.length;
     const baseMessage = baseMessages[baseIndex];
     
     if (event.streakBonus > 0) {
-      const streakIndex = event.id % streakMessages.length;
+      const streakIndex = Math.floor(eventId) % streakMessages.length;
       const streakMessage = streakMessages[streakIndex];
       return `${baseMessage} ${streakMessage}`;
     }
@@ -46,8 +47,9 @@ const WateringHistory = ({ history }) => {
   };
 
   const getHealthDescription = (event) => {
+    // Handle legacy events that might not have the new structure
     if (event.streakBonus > 0) {
-      return `+${event.baseHealth} base health + ${event.streakBonus} streak bonus (${event.currentStreak} day streak!)`;
+      return `+${event.baseHealth || 10} base health + ${event.streakBonus} streak bonus (${event.currentStreak} day streak!)`;
     }
     return `+${event.healthGained} health gained`;
   };

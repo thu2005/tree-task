@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../../components/AppIcon';
 import useTreeProgress from '../../../hooks/useTreeProgress';
-import { useTasks } from '../../../hooks/useTasks';
+import { useTasksContext } from '../../../contexts/TasksContext';
 
 const MiniWidgets = () => {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ const MiniWidgets = () => {
   } = useTreeProgress();
 
   // Get tasks data for Focus Today widget
-  const { tasks } = useTasks();
+  const { tasks } = useTasksContext();
   
   // Get highest priority incomplete task for Focus Today
   const getHighestPriorityTask = () => {
@@ -55,15 +55,6 @@ const MiniWidgets = () => {
     if (health >= 60) return 'text-primary';
     if (health >= 40) return 'text-warning';
     return 'text-destructive';
-  };
-
-  const getHealthMessage = (health) => {
-    if (isDead) return 'Dead';
-    if (health >= 90) return treeStage;
-    if (health >= 80) return 'Healthy';
-    if (health >= 60) return 'Growing';
-    if (health >= 40) return 'Developing';
-    return 'Needs Care';
   };
 
   const handleTreeClick = () => {
@@ -119,7 +110,7 @@ const MiniWidgets = () => {
             
             <div className="mb-2">
               <span className={`text-xs px-2 py-1 rounded-full ${getTreeColor(treeHealth)?.replace('text-', 'bg-')?.replace('text-', 'text-')} bg-opacity-10`}>
-                {getHealthMessage(treeHealth)}
+                {isDead ? 'Dead' : treeStage}
               </span>
             </div>
             

@@ -45,6 +45,7 @@ const normalizeTaskData = (taskData) => {
 
 export const useTasks = () => {
   const [tasks, setTasks] = useState([]);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const { trackActivity } = useTreeProgress();
 
   // Load tasks from localStorage on mount
@@ -64,20 +65,24 @@ export const useTasks = () => {
         });
         setTasks(normalizedTasks);
       }
+      setHasLoaded(true);
     } catch (error) {
       console.error('Error loading tasks from localStorage:', error);
       setTasks([]);
+      setHasLoaded(true);
     }
   }, []);
 
-  // Save tasks to localStorage whenever tasks change
+  // Save tasks to localStorage whenever tasks change (but only after initial load)
   useEffect(() => {
+    if (!hasLoaded) return; // Don't save until we've loaded from localStorage
+    
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(tasks));
     } catch (error) {
       console.error('Error saving tasks to localStorage:', error);
     }
-  }, [tasks]);
+  }, [tasks, hasLoaded]);
 
   // Get task by ID
   const getTaskById = useCallback((id) => {

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
 
-const TaskCard = ({ task, onStatusChange, onDelete, onEdit, onSubtaskToggle }) => {
+const TaskCard = ({ task, onStatusChange, onDelete, onSubtaskToggle }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const getPriorityColor = (priority) => {
@@ -209,14 +209,6 @@ const TaskCard = ({ task, onStatusChange, onDelete, onEdit, onSubtaskToggle }) =
                   View
                 </Button>
               </Link>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onEdit(task)}
-                iconName="Edit"
-              >
-                Edit
-              </Button>
               <Button
                 variant="ghost"
                 size="sm"
