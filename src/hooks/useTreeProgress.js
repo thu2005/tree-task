@@ -294,7 +294,7 @@ const useTreeProgress = () => {
     if (dropsToAdd > 0) {
       setWaterDrops(prev => prev + dropsToAdd);
     }
-  }, [isDead, subtaskProgress]);
+  }, [isDead, subtaskProgress, waterDrops]);
 
   // Remove water drops with simple decimal logic
   const removeWaterDrops = useCallback((taskId, subtaskCount = 0, isDirectTaskUncompletion = false) => {

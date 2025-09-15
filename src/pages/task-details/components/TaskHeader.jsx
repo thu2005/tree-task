@@ -51,8 +51,15 @@ const TaskHeader = ({ task, onTaskUpdate, onBack }) => {
     setIsEditing(false);
   };
 
-  const formatDeadline = (deadline) => {
-    const date = new Date(deadline);
+  const formatDeadline = (dueDate, dueTime) => {
+    if (!dueDate) return { text: 'No deadline set', status: 'none' };
+    
+    // Combine dueDate and dueTime for accurate deadline
+    const dateTimeString = dueTime 
+      ? `${dueDate}T${dueTime}:00`
+      : `${dueDate}T23:59:00`;
+    const date = new Date(dateTimeString);
+    
     const now = new Date();
     const diffHours = (date - now) / (1000 * 60 * 60);
     
@@ -78,7 +85,7 @@ const TaskHeader = ({ task, onTaskUpdate, onBack }) => {
     }
   };
 
-  const deadlineInfo = formatDeadline(task?.deadline);
+  const deadlineInfo = formatDeadline(task?.dueDate, task?.dueTime);
 
   return (
     <div className={`bg-card rounded-lg border ${getPriorityBg(task?.priority)} p-6 mb-6`}>
@@ -210,10 +217,9 @@ const TaskHeader = ({ task, onTaskUpdate, onBack }) => {
             <Input
               label="Due Date"
               type="date"
-              value={editedTask?.deadline?.split('T')?.[0]}
+              value={editedTask?.dueDate || ''}
               onChange={(e) => {
-                const currentTime = editedTask?.deadline?.split('T')?.[1] || '23:59';
-                setEditedTask({ ...editedTask, deadline: `${e?.target?.value}T${currentTime}` });
+                setEditedTask({ ...editedTask, dueDate: e?.target?.value });
               }}
               required
             />
@@ -221,10 +227,9 @@ const TaskHeader = ({ task, onTaskUpdate, onBack }) => {
             <Input
               label="Due Time"
               type="time"
-              value={editedTask?.deadline?.split('T')?.[1]?.substring(0, 5) || '23:59'}
+              value={editedTask?.dueTime || '23:59'}
               onChange={(e) => {
-                const currentDate = editedTask?.deadline?.split('T')?.[0];
-                setEditedTask({ ...editedTask, deadline: `${currentDate}T${e?.target?.value}` });
+                setEditedTask({ ...editedTask, dueTime: e?.target?.value });
               }}
               required
             />

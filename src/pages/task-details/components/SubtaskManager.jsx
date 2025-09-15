@@ -4,7 +4,7 @@ import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
 import { Checkbox } from '../../../components/ui/Checkbox';
 
-const SubtaskManager = ({ subtasks, onSubtasksUpdate, taskProgress }) => {
+const SubtaskManager = ({ subtasks, onSubtasksUpdate, onSubtaskToggle, taskProgress }) => {
   const [isAddingSubtask, setIsAddingSubtask] = useState(false);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const [editingSubtask, setEditingSubtask] = useState(null);
@@ -25,16 +25,17 @@ const SubtaskManager = ({ subtasks, onSubtasksUpdate, taskProgress }) => {
   };
 
   const handleToggleSubtask = (subtaskId) => {
-    const updatedSubtasks = subtasks?.map(subtask =>
-      subtask?.id === subtaskId
-        ? { ...subtask, completed: !subtask?.completed }
-        : subtask
-    );
-    onSubtasksUpdate(updatedSubtasks);
-
-    // Trigger water drop animation for completion
-    if (!subtasks?.find(s => s?.id === subtaskId)?.completed) {
-      window.dispatchEvent(new CustomEvent('taskCompleted'));
+    if (onSubtaskToggle) {
+      // Use the hook-based toggle function which has tree integration
+      onSubtaskToggle(subtaskId);
+    } else {
+      // Fallback to manual update
+      const updatedSubtasks = subtasks?.map(subtask =>
+        subtask?.id === subtaskId
+          ? { ...subtask, completed: !subtask?.completed }
+          : subtask
+      );
+      onSubtasksUpdate(updatedSubtasks);
     }
   };
 

@@ -10,7 +10,7 @@ import Button from '../../components/ui/Button';
 import Icon from '../../components/AppIcon';
 import { useTasks } from '../../hooks/useTasks';
 import { useTasksContext } from '../../contexts/TasksContext';
-import useTreeProgress from '../../hooks/useTreeProgress';
+import { useTreeProgressContext } from '../../contexts/TreeProgressContext';
 
 const AllTasks = () => {
   const navigate = useNavigate();
@@ -43,7 +43,7 @@ const AllTasks = () => {
     completeSubtask: treeCompleteSubtask,
     uncompleteSubtask: treeUncompleteSubtask,
     missDeadline: treeMissDeadline
-  } = useTreeProgress();
+  } = useTreeProgressContext();
 
   // Enhanced task completion handler that also updates tree progress
   const handleTaskToggle = (taskId) => {

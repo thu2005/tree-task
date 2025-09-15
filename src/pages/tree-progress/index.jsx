@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Helmet } from 'react-helmet';
 import Header from '../../components/ui/Header';
 import MobileBottomNav from '../../components/ui/MobileBottomNav';
-import useTreeProgress from '../../hooks/useTreeProgress';
+import { useTreeProgressContext } from '../../contexts/TreeProgressContext';
 import useAchievements from '../../hooks/useAchievements';
 import { useTasks } from '../../hooks/useTasks';
 import TreeVisualization from './components/TreeVisualization';
@@ -24,7 +24,7 @@ const TreeProgressPage = () => {
     revivalTasksCount,
     missedDeadlines,
     wateringHistory
-  } = useTreeProgress();
+  } = useTreeProgressContext();
 
   // Get tasks data to calculate completed tasks
   const { tasks } = useTasks();
@@ -41,7 +41,8 @@ const TreeProgressPage = () => {
     tasksCompleted: tasksCompleted,
     currentStreak: streak,
     bestStreak: bestStreak,
-    daysActive: daysActive
+    daysActive: daysActive,
+    missedDeadlines: missedDeadlines
   };
 
   return (

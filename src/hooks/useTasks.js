@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import useTreeProgress from './useTreeProgress';
+import { useTreeProgressContext } from '../contexts/TreeProgressContext';
 
 const LOCAL_STORAGE_KEY = 'treetask_tasks';
 
@@ -46,7 +46,7 @@ const normalizeTaskData = (taskData) => {
 export const useTasks = () => {
   const [tasks, setTasks] = useState([]);
   const [hasLoaded, setHasLoaded] = useState(false);
-  const { trackActivity } = useTreeProgress();
+  const { trackActivity, completeSubtask, uncompleteSubtask } = useTreeProgressContext();
 
   // Load tasks from localStorage on mount
   useEffect(() => {
@@ -105,22 +105,36 @@ export const useTasks = () => {
   }, [trackActivity]);
 
   // Update existing task
-  const updateTask = useCallback((id, updates) => {
+  const updateTask = useCallback((idOrTask, updates) => {
     // Track activity for editing task (Option 2: Moderate)
     trackActivity('edit_task');
     
     setTasks(prevTasks => {
       const updatedTasks = prevTasks.map(task => {
-        if (task.id === id) {
+        let shouldUpdate = false;
+        let finalUpdates = {};
+        
+        // Handle both forms: updateTask(id, updates) and updateTask(taskObject)
+        if (typeof idOrTask === 'object' && idOrTask.id) {
+          // Form: updateTask(taskObject)
+          shouldUpdate = task.id === idOrTask.id;
+          finalUpdates = idOrTask;
+        } else {
+          // Form: updateTask(id, updates)
+          shouldUpdate = task.id === idOrTask;
+          finalUpdates = updates || {};
+        }
+        
+        if (shouldUpdate) {
           const updatedTask = {
             ...task,
-            ...updates,
-            id, // Ensure ID cannot be changed
+            ...finalUpdates,
+            id: task.id, // Ensure ID cannot be changed
             updatedAt: new Date().toISOString()
           };
           
           // Recalculate progress if subtasks were updated
-          if (updates.subtasks !== undefined || updates.completed !== undefined) {
+          if (finalUpdates.subtasks !== undefined || finalUpdates.completed !== undefined) {
             updatedTask.progress = updatedTask.completed ? 100 : calculateProgress(updatedTask.subtasks);
           }
           
@@ -202,6 +216,17 @@ export const useTasks = () => {
 
   // Toggle subtask completion with auto-sync task completion
   const toggleSubtaskCompletion = useCallback((taskId, subtaskId) => {
+    // Find the current subtask to see if it's being completed or uncompleted
+    const task = tasks.find(t => t.id === taskId);
+    const subtask = task?.subtasks?.find(s => s.id === subtaskId);
+    
+    if (!task || !subtask) {
+      return;
+    }
+    
+    const wasCompleted = subtask.completed;
+    const willBeCompleted = !wasCompleted;
+    
     setTasks(prevTasks => {
       return prevTasks.map(task => {
         if (task.id === taskId) {
@@ -244,7 +269,14 @@ export const useTasks = () => {
         return task;
       });
     });
-  }, []);
+    
+    // Tree integration
+    if (willBeCompleted) {
+      completeSubtask(taskId, subtaskId);
+    } else {
+      uncompleteSubtask(taskId, subtaskId);
+    }
+  }, [tasks, completeSubtask, uncompleteSubtask]);
 
   // Delete subtask
   const deleteSubtask = useCallback((taskId, subtaskId) => {
@@ -297,6 +329,7 @@ export const useTasks = () => {
   return {
     // State
     tasks,
+    hasLoaded,
     
     // Getters
     getTaskById,

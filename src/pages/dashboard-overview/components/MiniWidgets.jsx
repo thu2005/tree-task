@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../../../components/AppIcon';
-import useTreeProgress from '../../../hooks/useTreeProgress';
+import { useTreeProgressContext } from '../../../contexts/TreeProgressContext';
 import { useTasksContext } from '../../../contexts/TasksContext';
 
 const MiniWidgets = () => {
@@ -13,7 +13,7 @@ const MiniWidgets = () => {
     treeStage,
     waterDrops,
     isDead
-  } = useTreeProgress();
+  } = useTreeProgressContext();
 
   // Get tasks data for Focus Today widget
   const { tasks } = useTasksContext();

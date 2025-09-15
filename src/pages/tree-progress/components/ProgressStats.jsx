@@ -2,6 +2,23 @@ import React from 'react';
 import Icon from '../../../components/AppIcon';
 
 const ProgressStats = ({ stats }) => {
+  // Calculate missed deadlines in last 5 days
+  const getMissedDeadlinesInLast5Days = () => {
+    if (!stats?.missedDeadlines || !Array.isArray(stats.missedDeadlines)) {
+      return 0;
+    }
+    
+    const fiveDaysAgo = new Date();
+    fiveDaysAgo.setDate(fiveDaysAgo.getDate() - 5);
+    
+    return stats.missedDeadlines.filter(deadline => {
+      const deadlineDate = new Date(deadline.date);
+      return deadlineDate > fiveDaysAgo;
+    }).length;
+  };
+
+  const recentMissedDeadlines = getMissedDeadlinesInLast5Days();
+
   const statCards = [
     {
       icon: 'Target',
@@ -30,11 +47,19 @@ const ProgressStats = ({ stats }) => {
       value: stats?.daysActive,
       color: 'var(--color-primary)',
       bgColor: 'bg-green-50'
+    },
+    {
+      icon: 'AlertTriangle',
+      label: 'Missed Deadlines',
+      value: `${recentMissedDeadlines}/5`,
+      color: recentMissedDeadlines >= 5 ? 'var(--color-error)' : recentMissedDeadlines >= 3 ? 'var(--color-warning)' : 'var(--color-muted-foreground)',
+      bgColor: recentMissedDeadlines >= 5 ? 'bg-red-50' : recentMissedDeadlines >= 3 ? 'bg-yellow-50' : 'bg-gray-50',
+      subtitle: 'Last 5 days'
     }
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
       {statCards?.map((stat, index) => (
         <div key={index} className={`${stat?.bgColor} rounded-xl p-4 border border-border`}>
           <div className="flex items-center space-x-3">
@@ -48,6 +73,11 @@ const ProgressStats = ({ stats }) => {
               <p className="text-lg font-semibold text-foreground">
                 {stat?.value}
               </p>
+              {stat?.subtitle && (
+                <p className="text-xs text-muted-foreground">
+                  {stat?.subtitle}
+                </p>
+              )}
             </div>
           </div>
         </div>

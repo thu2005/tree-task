@@ -2,33 +2,27 @@ import React, { useState } from 'react';
 import Icon from '../../../components/AppIcon';
 import Button from '../../../components/ui/Button';
 
-const TaskActions = ({ task, onTaskUpdate, onTaskDelete }) => {
+const TaskActions = ({ task, onTaskUpdate, onTaskToggle, onTaskDelete, onTaskAdd }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const handleToggleComplete = () => {
-    const updatedTask = { ...task, completed: !task?.completed };
-    onTaskUpdate(updatedTask);
-    
-    // Trigger water drop animation for completion
-    if (!task?.completed) {
-      window.dispatchEvent(new CustomEvent('taskCompleted'));
-    }
+    // Use the same logic as all-tasks page
+    onTaskToggle(task.id);
   };
 
   const handleDuplicate = () => {
     const duplicatedTask = {
       ...task,
-      id: Date.now(),
       title: `${task?.title} (Copy)`,
       completed: false,
-      createdAt: new Date()?.toISOString(),
       subtasks: task?.subtasks?.map(subtask => ({
         ...subtask,
-        id: Date.now() + Math.random(),
         completed: false
       })) || []
     };
-    onTaskUpdate(duplicatedTask);
+    // Remove id so a new one will be generated
+    delete duplicatedTask.id;
+    onTaskAdd(duplicatedTask);
   };
 
   const handleDelete = () => {
@@ -37,8 +31,15 @@ const TaskActions = ({ task, onTaskUpdate, onTaskDelete }) => {
   };
 
   const getTimeUntilDeadline = () => {
+    if (!task.dueDate) return { text: 'No deadline set', status: 'none', color: 'text-muted-foreground' };
+    
     const now = new Date();
-    const deadline = new Date(task.deadline);
+    // Combine dueDate and dueTime for accurate deadline
+    const dateTimeString = task.dueTime 
+      ? `${task.dueDate}T${task.dueTime}:00`
+      : `${task.dueDate}T23:59:00`;
+    const deadline = new Date(dateTimeString);
+    
     const diffMs = deadline - now;
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffDays = Math.floor(diffHours / 24);
@@ -129,35 +130,6 @@ const TaskActions = ({ task, onTaskUpdate, onTaskDelete }) => {
           fullWidth
         >
           Duplicate Task
-        </Button>
-
-        <Button
-          variant="outline"
-          onClick={() => window.print()}
-          iconName="Printer"
-          iconPosition="left"
-          fullWidth
-        >
-          Print Task Details
-        </Button>
-
-        <Button
-          variant="outline"
-          onClick={() => {
-            const taskData = {
-              title: task?.title,
-              description: task?.description,
-              deadline: new Date(task.deadline)?.toLocaleString(),
-              priority: task?.priority,
-              category: task?.category
-            };
-            navigator.clipboard?.writeText(JSON.stringify(taskData, null, 2));
-          }}
-          iconName="Share"
-          iconPosition="left"
-          fullWidth
-        >
-          Share Task
         </Button>
 
         <div className="pt-3 border-t border-border">

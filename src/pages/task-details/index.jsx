@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import { useTasksContext } from '../../contexts/TasksContext';
+import { useTreeProgressContext } from '../../contexts/TreeProgressContext';
 import Header from '../../components/ui/Header';
 import MobileBottomNav from '../../components/ui/MobileBottomNav';
 import TaskHeader from './components/TaskHeader';
@@ -10,62 +12,47 @@ import TaskActions from './components/TaskActions';
 const TaskDetails = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const { tasks, updateTask, deleteTask, addTask, toggleSubtaskCompletion, toggleTaskCompletion, hasLoaded } = useTasksContext();
+  
+  // Use the useTreeProgress hook for gamification
+  const {
+    completeTask: treeCompleteTask,
+    uncompleteTask: treeUncompleteTask
+  } = useTreeProgressContext();
+  
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Mock task data - in real app this would come from props or API
-  const mockTask = {
-    id: 1,
-    title: "Complete React Project Documentation",
-    description: `Create comprehensive documentation for the TreeTask React application including component architecture, API integration patterns, and deployment guidelines. This documentation should serve as a reference for future development and maintenance of the application.\n\nThe documentation should cover all major components, their props, state management patterns, and integration points with external services.`,
-    priority: "high",
-    category: "study",
-    deadline: "2025-01-15T14:30:00",
-    completed: false,
-    createdAt: "2025-01-09T10:00:00",
-    subtasks: [
-      {
-        id: 101,
-        title: "Document component architecture and hierarchy",
-        completed: true,
-        createdAt: "2025-01-09T10:15:00"
-      },
-      {
-        id: 102,
-        title: "Create API integration documentation",
-        completed: false,
-        createdAt: "2025-01-09T10:30:00"
-      },
-      {
-        id: 103,
-        title: "Write deployment and setup instructions",
-        completed: false,
-        createdAt: "2025-01-09T10:45:00"
-      },
-      {
-        id: 104,
-        title: "Add code examples and best practices",
-        completed: false,
-        createdAt: "2025-01-09T11:00:00"
-      },
-      {
-        id: 105,
-        title: "Review and finalize documentation",
-        completed: false,
-        createdAt: "2025-01-09T11:15:00"
-      }
-    ]
-  };
+  // Get task ID from URL params
+  const taskId = searchParams.get('id');
 
   useEffect(() => {
-    // Simulate loading task data
-    const timer = setTimeout(() => {
-      setTask(mockTask);
-      setLoading(false);
-    }, 500);
+    if (!hasLoaded) return; // Wait for tasks to load
 
-    return () => clearTimeout(timer);
-  }, []);
+    if (taskId) {
+      // Try both string and parseInt comparison since IDs might be strings
+      const foundTask = tasks.find(t => t.id === taskId || t.id === parseInt(taskId));
+      if (foundTask) {
+        setTask(foundTask);
+      } else {
+        setTask(null); // Task not found
+      }
+    } else {
+      setTask(null); // No task ID provided
+    }
+    setLoading(false);
+  }, [taskId, tasks, hasLoaded]);
+
+  // Sync task state when tasks context updates (e.g., after subtask toggle)
+  useEffect(() => {
+    if (task && tasks.length > 0) {
+      const updatedTask = tasks.find(t => t.id === task.id);
+      if (updatedTask) {
+        setTask(updatedTask);
+      }
+    }
+  }, [tasks, task]);
 
   const calculateTaskProgress = (subtasks) => {
     if (!subtasks || subtasks?.length === 0) return 0;
@@ -75,17 +62,44 @@ const TaskDetails = () => {
 
   const handleTaskUpdate = (updatedTask) => {
     setTask(updatedTask);
-    // In real app, this would sync with backend/localStorage
+    updateTask(updatedTask); // Update in context and localStorage
   };
 
   const handleSubtasksUpdate = (updatedSubtasks) => {
     const updatedTask = { ...task, subtasks: updatedSubtasks };
     setTask(updatedTask);
-    // In real app, this would sync with backend/localStorage
+    updateTask(updatedTask); // Update in context and localStorage
+  };
+
+  const handleSubtaskToggle = (subtaskId) => {
+    // Use the same logic as all-tasks page
+    toggleSubtaskCompletion(task.id, subtaskId);
+    // The task state will be updated via useEffect when tasks change
+  };
+
+  // Enhanced task completion handler that also updates tree progress (same as all-tasks)
+  const handleTaskToggle = (taskId) => {
+    const taskToToggle = tasks.find(t => t.id === taskId);
+    if (!taskToToggle) return;
+
+    // Determine new completion state (opposite of current)
+    const newCompleted = !taskToToggle.completed;
+
+    // Update task completion status first
+    toggleTaskCompletion(taskId);
+
+    // Update tree progress based on new state
+    if (newCompleted) {
+      // Task is being completed
+      treeCompleteTask(taskId, taskToToggle.subtasks?.length > 0, taskToToggle.subtasks?.length || 0);
+    } else {
+      // Task is being uncompleted
+      treeUncompleteTask(taskId, taskToToggle.subtasks?.length > 0, taskToToggle.subtasks?.length || 0);
+    }
   };
 
   const handleTaskDelete = (taskId) => {
-    // In real app, this would delete from backend/localStorage
+    deleteTask(taskId); // Delete from context and localStorage
     navigate('/all-tasks');
   };
 
@@ -98,7 +112,7 @@ const TaskDetails = () => {
     }
   };
 
-  if (loading) {
+  if (loading || !hasLoaded) {
     return (
       <div className="min-h-screen bg-background">
         <Header />
@@ -156,6 +170,7 @@ const TaskDetails = () => {
               <SubtaskManager
                 subtasks={task?.subtasks || []}
                 onSubtasksUpdate={handleSubtasksUpdate}
+                onSubtaskToggle={handleSubtaskToggle}
                 taskProgress={taskProgress}
               />
 
@@ -167,7 +182,9 @@ const TaskDetails = () => {
               <TaskActions
                 task={task}
                 onTaskUpdate={handleTaskUpdate}
+                onTaskToggle={handleTaskToggle}
                 onTaskDelete={handleTaskDelete}
+                onTaskAdd={addTask}
               />
             </div>
           </div>
