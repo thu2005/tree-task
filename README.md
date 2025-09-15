@@ -21,12 +21,12 @@ TreeTask là ứng dụng quản lý công việc dành cho sinh viên, kết h�
 
 ### b. Key Features & Function Manual
 
-- **Quản lý task thông minh:** Thêm/sửa/xóa task, đặt deadline, ưu tiên, trạng thái (todo, in-progress, completed).
+- **Quản lý task thông minh:** Thêm/sửa/xóa task, đặt deadline, ưu tiên, category.
 - **Subtask:** Chia nhỏ công việc lớn thành các subtask dễ quản lý.
 - **Bộ lọc & tìm kiếm:** Lọc theo trạng thái, ưu tiên, deadline; tìm kiếm real-time.
 - **Gamification:** Cây tiến hóa qua 5 giai đoạn, nhận nước khi hoàn thành task, auto-watering khi đủ 10 drops.
 - **Streak & Missed Deadline:** Theo dõi streak hoàn thành liên tục, cảnh báo khi bỏ lỡ deadline, cây có thể “chết” nếu bỏ lỡ quá nhiều.
-- **Achievement:** 9 loại thành tựu (first task, streak, tree growth, time-based, perfectionist...) với progress bar và unlock timestamp.
+- **Achievement:** 9 loại thành tựu (first task, streak, tree growth, time-based, perfectionist,...) với progress bar và unlock timestamp.
 - **Pomodoro Timer + Music:** Tích hợp đồng hồ Pomodoro, playlist nhạc focus/Vpop, hỗ trợ dán link YouTube.
 - **Dashboard:** Thống kê số task hoàn thành, streak, missed deadlines, tiến độ cây, lịch sử tưới nước.
 - **Responsive UI:** Giao diện đẹp, tối ưu cho cả desktop và mobile, sử dụng Lucide icon.
@@ -65,7 +65,6 @@ TreeTask là ứng dụng quản lý công việc dành cho sinh viên, kết h�
 - Thêm dark mode, custom theme cho cây.
 - Export dữ liệu, advanced analytics (biểu đồ productivity).
 - Tích hợp notification, deadline reminder.
-- Viết test tự động (Jest, React Testing Library).
 - Triển khai backend cho sync đa thiết bị, đăng nhập user.
 
 ### b. If you integrate AI APIs more for your app, what would you do?
