@@ -11,7 +11,7 @@
 ✍️ https://web-track-naver-vietnam-ai-hackatho-liart.vercel.app/
 
 ## 🎥 Demo Video 
-- https://youtu.be/yHOhTwK44xw
+- 
 
 ## 💻 Project Introduction
 
